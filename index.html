@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <!-- build v5 cloudflare-pages -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Learning Coach</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #e0f2fe;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-border: rgba(14, 165, 233, 0.25);
+      --primary-gradient: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      --accent-teal: #0d9488;
+      --accent-cyan: #0284c7;
+      --accent-gold: #d97706;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --success: #059669;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(at 10% 10%, rgba(13, 148, 136, 0.2) 0px, transparent 50%),
+        radial-gradient(at 90% 90%, rgba(2, 132, 199, 0.2) 0px, transparent 50%);
+      color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .glass-panel { background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--card-border); border-radius: 16px; box-shadow: 0 8px 30px rgba(13, 148, 136, 0.08); }
+    header { padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); background: rgba(255,255,255,0.88); }
+    .logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-stats { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .stat-badge { background: #fff; padding: 0.4rem 0.8rem; border-radius: 20px; border: 1px solid var(--card-border); font-size: 0.9rem; display: flex; align-items: center; gap: 0.4rem; }
+    .user-avatar-small { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-teal); }
+    main { flex: 1; padding: 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+    .auth-container { max-width: 480px; margin: 2rem auto; padding: 2.5rem; background: #fff; }
+    .auth-tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+    .auth-tab { flex: 1; padding: 0.6rem; background: transparent; border: none; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; font-weight: 600; }
+    .auth-tab.active { color: var(--text-main); border-bottom-color: #0d9488; }
+    .form-group { margin-bottom: 1.2rem; }
+    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; }
+    input, select, textarea { width: 100%; padding: 0.75rem 1rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; color: var(--text-main); outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-teal); }
+    .btn { width: 100%; padding: 0.8rem; border: none; border-radius: 8px; background: var(--primary-gradient); color: #fff; font-weight: 600; cursor: pointer; transition: all .15s; }
+    .btn:hover { opacity: .95; transform: translateY(-1px); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+    .btn-guest { background: transparent; border: 1px dashed var(--text-muted); margin-top: .8rem; color: var(--text-muted); }
+
+    .dashboard-grid { display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; }
+    .sidebar { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; background: #fff; }
+    .menu-item { padding: .8rem 1rem; border-radius: 8px; cursor: pointer; color: var(--text-muted); font-weight: 500; }
+    .menu-item:hover, .menu-item.active { background: rgba(13,148,136,.12); color: #0d9488; font-weight: 700; }
+    .menu-item.disabled-nav { opacity: .3; pointer-events: none; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .card { padding: 1.5rem; background: #fff; }
+
+    .quiz-card { max-width: 700px; margin: 0 auto; padding: 2rem; background: #fff; border-radius: 16px; border: 1px solid var(--card-border); }
+    .option-btn { width: 100%; text-align: start; padding: 1rem; margin: .5rem 0; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: var(--text-main); cursor: pointer; transition: all .2s; }
+    .option-btn:hover:not(:disabled) { background: rgba(13,148,136,.08); border-color: #0d9488; }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct { background: rgba(5,150,105,.12); border-color: var(--success); color: #065f46; font-weight: 700; }
+    .option-btn.wrong { background: rgba(220,38,38,.1); border-color: var(--danger); color: #991b1b; }
+    .explain-box { margin-top: 1rem; padding: 1rem; background: #f8fafc; border-radius: 8px; border-inline-start: 4px solid var(--accent-cyan); font-size: .92rem; line-height: 1.6; }
+    .progress-bar { height: 6px; background: #e2e8f0; border-radius: 3px; margin-bottom: 1rem; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary-gradient); width: 0; transition: width .3s; }
+
+    .support-box { padding: 1.2rem; margin-top: 1rem; background: rgba(13,148,136,.05); border-radius: 8px; border-inline-start: 4px solid var(--accent-teal); }
+    .friend-box { padding: 1.2rem; margin-top: 1rem; background: rgba(2,132,199,.05); border-radius: 8px; border-inline-start: 4px solid var(--accent-cyan); }
+    .error-box { padding: 1.2rem; margin-top: 1rem; background: rgba(220,38,38,.07); border-radius: 8px; border-inline-start: 4px solid var(--danger); }
+    .wrong-item { padding: .6rem 0; border-bottom: 1px solid #e2e8f0; font-size: .9rem; }
+    .wrong-item:last-child { border-bottom: none; }
+
+    .dark-bracket-card { background: #0d1527; border-radius: 20px; padding: 2.5rem 1.5rem; color: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+    .bracket-header-title { text-align: center; color: #f59e0b; font-size: 1.3rem; font-weight: 800; margin-bottom: 2rem; }
+    .bracket-layout-grid { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 1.5rem; align-items: center; }
+    .bracket-column-head { font-size: 1.05rem; font-weight: 700; margin-bottom: 1.2rem; text-align: center; }
+    .bracket-column-head.cyan { color: #38bdf8; } .bracket-column-head.gold { color: #fbbf24; } .bracket-column-head.teal { color: #2dd4bf; }
+    .bracket-player-box { background: rgba(30,41,59,.9); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: .85rem 1rem; display: flex; align-items: center; gap: .8rem; margin-bottom: .8rem; }
+    .bracket-avatar-ring { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #0284c7; overflow: hidden; flex-shrink: 0; background: #1e293b; }
+    .bracket-avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
+    .bracket-player-name { font-weight: 700; font-size: .95rem; color: #f8fafc; }
+    .trophy-cup-box { border: 2px dashed #059669; border-radius: 16px; padding: 1.8rem 1rem; text-align: center; background: rgba(5,150,105,.08); font-size: 1.15rem; font-weight: 800; color: #34d399; }
+
+    .avatar-preview-container { display: flex; align-items: center; gap: 1rem; margin-top: .5rem; }
+    .avatar-preview { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-teal); background: #f1f5f9; flex-shrink: 0; }
+
+    .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; max-height: 480px; overflow-y: auto; padding: .5rem; }
+    .badge-item { text-align: center; padding: 1rem .6rem; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center; }
+    .badge-item.locked { opacity: .35; filter: grayscale(1); }
+    .badge-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--primary-gradient); color: #fff; font-weight: 800; font-size: .8rem; display: flex; align-items: center; justify-content: center; margin-bottom: .5rem; }
+    .badge-title { font-size: .85rem; font-weight: 700; margin-bottom: .2rem; }
+    .badge-desc { font-size: .7rem; color: var(--text-muted); }
+    .leaderboard-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-teal); }
+
+    .loader { border: 4px solid #e2e8f0; border-top: 4px solid #0d9488; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+    .tag { font-size: .75rem; padding: .2rem .6rem; border-radius: 4px; font-weight: 600; }
+    .hint { font-size: .8rem; color: var(--text-muted); margin-top: .4rem; line-height: 1.5; }
+
+    @media (max-width: 800px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .bracket-layout-grid { grid-template-columns: 1fr; }
+      main { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="glass-panel">
+    <div class="logo">AI Learning Coach <span style="font-size:.65rem; font-weight:600; background:var(--primary-gradient); color:#fff; -webkit-text-fill-color:#fff; padding:.1rem .45rem; border-radius:10px; vertical-align:middle;">v5</span></div>
+    <div class="nav-stats hidden" id="nav-stats">
+      <div class="stat-badge"><span id="user-level-tag">Beginner</span></div>
+      <div class="stat-badge"><span id="user-xp-tag">0</span> XP</div>
+      <div class="stat-badge" style="cursor:pointer;" onclick="app.showSection('profile')">
+        <img id="header-user-avatar" src="https://api.iconify.design/fluent-emoji:boy.svg" class="user-avatar-small" alt="avatar">
+        <span id="user-name-tag">User</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="auth-section" class="glass-panel auth-container">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="btn-tab-login" onclick="app.switchAuthTab('login')">تسجيل الدخول</button>
+        <button class="auth-tab" id="btn-tab-signup" onclick="app.switchAuthTab('signup')">حساب جديد</button>
+      </div>
+
+      <form id="login-form" onsubmit="app.handleAuth(event, 'login')">
+        <div class="form-group"><label id="lbl-username">البريد الإلكتروني</label><input type="email" id="login-username" required placeholder="name@example.com" autocomplete="email"></div>
+        <div class="form-group"><label id="lbl-password">كلمة المرور</label><input type="password" id="login-password" required placeholder="••••••••"></div>
+        <div class="form-group">
+          <label id="lbl-login-grade">السنة الدراسية في الإعدادي</label>
+          <select id="login-grade" required>
+            <option value="" disabled selected data-grade-label="placeholder">اختر السنة الدراسية</option>
+            <option value="grade1" data-grade-label="grade1">السنة الأولى إعدادي</option>
+            <option value="grade2" data-grade-label="grade2">السنة الثانية إعدادي</option>
+            <option value="grade3" data-grade-label="grade3">السنة الثالثة إعدادي</option>
+          </select>
+        </div>
+        <button type="submit" class="btn" id="btn-login">دخول</button>
+        <button type="button" id="btn-forgot" onclick="app.forgotPassword()" style="background:none;border:none;color:var(--accent-cyan);cursor:pointer;margin-top:.8rem;font-size:.9rem;width:100%;">نسيت كلمة المرور؟</button>
+      </form>
+
+      <form id="signup-form" class="hidden" onsubmit="app.handleAuth(event, 'signup')">
+        <div class="form-group"><label id="lbl-fullname">الاسم الكامل</label><input type="text" id="signup-name" required></div>
+        <div class="form-group"><label id="lbl-signup-user">اسم المستخدم</label><input type="text" id="signup-username" required placeholder="yahya1"></div>
+        <div class="form-group"><label id="lbl-email">البريد الإلكتروني</label><input type="email" id="signup-email" required placeholder="name@example.com"></div>
+        <div class="form-group"><label id="lbl-signup-pass">كلمة المرور</label><input type="password" id="signup-password" required placeholder="••••••••"></div>
+        <div class="form-group">
+          <label id="lbl-signup-grade">السنة الدراسية في الإعدادي</label>
+          <select id="signup-grade" required>
+            <option value="" disabled selected data-grade-label="placeholder">اختر السنة الدراسية</option>
+            <option value="grade1" data-grade-label="grade1">السنة الأولى إعدادي</option>
+            <option value="grade2" data-grade-label="grade2">السنة الثانية إعدادي</option>
+            <option value="grade3" data-grade-label="grade3">السنة الثالثة إعدادي</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label id="lbl-gender">الجنس</label>
+          <select id="signup-gender" onchange="app.handleGenderChange(this.value)">
+            <option value="boy">ذكر (Boy)</option>
+            <option value="girl">أنثى (Girl)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label id="lbl-avatar">صورة الملف الشخصي</label>
+          <div class="avatar-preview-container">
+            <input type="text" id="signup-avatar-input" value="https://api.iconify.design/fluent-emoji:boy.svg" oninput="app.previewAvatar(this.value, 'signup-preview')">
+            <img id="signup-preview" src="https://api.iconify.design/fluent-emoji:boy.svg" class="avatar-preview" alt="Preview">
+          </div>
+        </div>
+        <button type="submit" class="btn" id="btn-signup">إنشاء حساب</button>
+      </form>
+
+      <p id="auth-error" class="hidden" style="color:var(--danger); font-size:.88rem; margin-top:.8rem; line-height:1.5;"></p>
+      <button class="btn btn-guest" id="btn-guest-action" onclick="app.continueAsGuest()">المتابعة كضيف</button>
+    </section>
+
+    <div id="app-dashboard" class="dashboard-grid hidden">
+      <aside class="sidebar glass-panel" id="sidebar-menu">
+        <div class="menu-item active" id="m_dashboard" onclick="app.showSection('dashboard')">الرئيسية</div>
+        <div class="menu-item" id="m_learn" onclick="app.showSection('learn')">التعلم والاختبار المباشر</div>
+        <div class="menu-item" id="m_competitions" onclick="app.showSection('competitions')">الحلبة الشاملة</div>
+        <div class="menu-item" id="m_notebook" onclick="app.showSection('notebook')">دفتر الملاحظات</div>
+        <div class="menu-item" id="m_leaderboard" onclick="app.showSection('leaderboard')">الصدارة</div>
+        <div class="menu-item" id="m_profile" onclick="app.showSection('profile')">الإعدادات واللغة</div>
+        <div class="menu-item hidden" id="m_admin" onclick="app.showSection('admin')">لوحة المشرف</div>
+        <div class="menu-item" id="m_logout" onclick="app.logout()" style="margin-top:auto; color: var(--danger);">خروج</div>
+      </aside>
+
+      <section class="content-area">
+        <div id="view-dashboard">
+          <h2><span id="t-welcome">أهلاً بك مجدداً،</span> <span id="dash-username">الطالب</span></h2>
+          <div class="grid-3" style="margin-bottom:1.5rem; margin-top:1rem;">
+            <div class="glass-panel card"><span id="lbl-rank">الرتبة الحالية</span><h3 id="dash-tier" style="color: var(--accent-gold);">مبتدئ</h3></div>
+            <div class="glass-panel card"><span id="lbl-avg">المعدل العام</span><h3 id="dash-avg-score">0.0 / 20</h3></div>
+            <div class="glass-panel card"><span id="lbl-total">الاختبارات المكتملة</span><h3 id="dash-total-quizzes">0</h3></div>
+          </div>
+          <div class="glass-panel card">
+            <h4><span id="lbl-badges">الإنجازات والميداليات</span> (<span id="unlocked-count">0</span> / <span id="total-badges-count">20</span>)</h4>
+            <div class="badge-grid" id="dashboard-achievements-grid"></div>
+          </div>
+        </div>
+
+        <div id="view-learn" class="hidden">
+          <div id="quiz-selection-flow">
+            <h2 id="t-learn-title">اختبار مباشر بـ 10 أسئلة جديدة بالذكاء الاصطناعي</h2>
+            <p style="color: var(--text-muted); margin-bottom:1.5rem;" id="t-learn-sub">اختر المادة والدرس وابدأ الاختبار.</p>
+
+            <div id="no-key-warning" class="error-box hidden" style="margin-bottom:1rem;">
+              <span id="t-no-key"></span>
+              <button class="btn btn-secondary" style="margin-top:.6rem; max-width:220px;" onclick="app.showSection('profile')" id="btn-go-settings">فتح الإعدادات</button>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:1.5rem;">
+              <div class="glass-panel card"><label id="lbl-sub">المادة الدراسية</label><select id="quiz-subject-select" onchange="app.handleSubjectChange()"></select></div>
+              <div class="glass-panel card"><label id="lbl-les">الدرس / الموضوع</label><select id="quiz-lesson-select"></select></div>
+            </div>
+            <button class="btn" style="max-width:280px;" onclick="app.startRealAIQuiz(false)" id="btn-start-quiz">بدء الاختبار</button>
+          </div>
+
+          <div id="ai-loading-container" class="hidden glass-panel quiz-card" style="text-align:center; padding:3rem;">
+            <div class="loader"></div>
+            <h3 style="margin-top:1rem; color:#0d9488;" id="t-loading">جاري توليد أسئلة جديدة...</h3>
+            <p class="hint" id="loading-status"></p>
+          </div>
+
+          <div id="quiz-error-container" class="hidden quiz-card">
+            <div class="error-box" style="margin-top:0;">
+              <h3 id="t-error-head" style="color:var(--danger); margin-bottom:.5rem;"></h3>
+              <p id="quiz-error-text" style="font-size:.92rem; line-height:1.6;"></p>
+            </div>
+            <div style="display:flex; gap:.8rem; margin-top:1rem; flex-wrap:wrap;">
+              <button class="btn" style="max-width:200px;" id="btn-retry" onclick="app.retryQuiz()">إعادة المحاولة</button>
+              <button class="btn btn-secondary" style="max-width:200px;" id="btn-back" onclick="app.resetQuizFlow()">رجوع</button>
+            </div>
+          </div>
+
+          <div id="active-quiz-container" class="hidden quiz-card">
+            <div id="battle-versus-header" class="hidden" style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:1rem; border-radius:12px; margin-bottom:1rem; color:#fff;">
+              <div style="display:flex; align-items:center; gap:.5rem;">
+                <img id="battle-my-avatar" src="" style="width:36px;height:36px;border-radius:50%;border:2px solid #0d9488;" alt="me">
+                <span id="battle-my-name" style="font-weight:700;"></span>
+              </div>
+              <div style="font-size:1.2rem; font-weight:800; color:#d97706;">VS</div>
+              <div style="display:flex; align-items:center; gap:.5rem;">
+                <span id="battle-opponent-name" style="font-weight:700;"></span>
+                <img id="battle-opponent-avatar" src="" style="width:36px;height:36px;border-radius:50%;border:2px solid #dc2626;" alt="opp">
+              </div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="quiz-progress-fill"></div></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+              <span id="quiz-progress-tag" style="font-weight:700;"></span>
+              <span id="quiz-difficulty-tag" class="tag" style="background:rgba(13,148,136,.12); color:#0d9488;">AI</span>
+            </div>
+            <h3 id="quiz-question-text" style="margin-bottom:1.5rem; font-size:1.2rem; line-height:1.6;"></h3>
+            <div id="quiz-options-container"></div>
+            <div id="quiz-explain" class="explain-box hidden"></div>
+            <button class="btn hidden" style="margin-top:1rem; max-width:220px;" id="btn-next" onclick="app.nextQuestion()">التالي</button>
+          </div>
+
+          <div id="quiz-results-container" class="hidden quiz-card">
+            <h2 id="t-results-head" style="text-align:center;">نتائج الاختبار</h2>
+            <div style="font-size:3rem; font-weight:800; color:var(--accent-cyan); margin:1rem 0; text-align:center;" id="quiz-final-mark">0/20</div>
+
+            <div id="duel-result-banner" class="hidden" style="padding:1.2rem; border-radius:12px; margin-bottom:1rem; text-align:center; color:#fff;">
+              <h3 id="duel-result-title"></h3>
+              <p id="duel-result-desc"></p>
+            </div>
+
+            <div class="support-box">
+              <h3 style="color:var(--accent-teal); margin-bottom:.5rem;" id="t-ai-analysis-head">تحليل الأداء</h3>
+              <p id="support-text" style="font-size:.95rem; line-height:1.6;"></p>
+              <div id="wrong-list" style="margin-top:.6rem;"></div>
+            </div>
+
+            <div class="friend-box">
+              <h3 style="color:var(--accent-cyan); margin-bottom:.5rem;" id="t-friend-advice-head">نصيحة من زميل</h3>
+              <p id="friend-summary-text" style="font-size:.95rem; line-height:1.6; color:var(--text-muted);"></p>
+            </div>
+
+            <div class="form-group" style="margin-top:1rem;">
+              <label id="lbl-save-note-prompt">أضف ملاحظة في دفترك:</label>
+              <textarea id="note-text-input" rows="2"></textarea>
+              <button class="btn btn-secondary" style="margin-top:.5rem;" id="btn-save-note" onclick="app.addNotebookNote()">حفظ الملاحظة</button>
+            </div>
+            <button class="btn" style="max-width:250px; margin-top:1rem;" id="btn-new-quiz" onclick="app.resetQuizFlow()">اختبار جديد</button>
+          </div>
+        </div>
+
+        <div id="view-competitions" class="hidden">
+          <div class="dark-bracket-card">
+            <div class="bracket-header-title" id="t-bracket-title">اختر خصمك للمواجهة</div>
+            <div class="bracket-layout-grid">
+              <div>
+                <div class="bracket-column-head cyan" id="t-col-challengers">المتحدون</div>
+                <div class="bracket-player-box">
+                  <div class="bracket-avatar-ring"><img id="bracket-my-avatar-img" src="" alt="you"></div>
+                  <div class="bracket-player-name" id="bracket-my-name-txt"></div>
+                </div>
+              </div>
+              <div>
+                <div class="bracket-column-head gold" id="t-col-opponents">الخصوم العشوائيون</div>
+                <div id="opponents-list"></div>
+              </div>
+              <div>
+                <div class="bracket-column-head teal" id="t-col-final">النهائي الكبير</div>
+                <div class="trophy-cup-box" id="t-trophy-text">كأس البطولة الكبرى</div>
+              </div>
+            </div>
+            <div style="text-align:center; margin-top:2rem;">
+              <button class="btn" style="max-width:320px; font-size:1.1rem; padding:1rem;" id="btn-start-duel" onclick="app.startRandomDuel()">بدء مواجهة مع خصم عشوائي</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-notebook" class="hidden">
+          <h2 id="t-notebook-head">دفتر الملاحظات والملخصات</h2>
+          <div id="notebook-list-container" style="margin-top:1rem; display:flex; flex-direction:column; gap:1rem;"></div>
+        </div>
+
+        <div id="view-leaderboard" class="hidden">
+          <h2 id="t-leaderboard-head">قائمة المتصدرين</h2>
+          <div class="glass-panel card" style="margin-top:1rem; overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; text-align:start;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--card-border); color:var(--text-muted);">
+                  <th style="padding:.8rem;" id="th-rank">الترتيب</th>
+                  <th style="padding:.8rem;" id="th-avatar">الصورة</th>
+                  <th style="padding:.8rem;" id="th-student">الطالب</th>
+                  <th style="padding:.8rem;" id="th-xp">XP</th>
+                  <th style="padding:.8rem;" id="th-wins">الانتصارات</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="view-admin" class="hidden">
+          <h2 id="t-admin-head">لوحة المشرف</h2>
+          <p class="hint"><span id="t-admin-total">عدد المسجلين</span>: <strong id="admin-count">0</strong></p>
+          <div class="glass-panel card" style="margin-top:1rem; overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; text-align:start;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--card-border); color:var(--text-muted);">
+                  <th style="padding:.8rem;" id="th-admin-rank">#</th>
+                  <th style="padding:.8rem;" id="th-admin-student">الطالب</th>
+                  <th style="padding:.8rem;">XP</th>
+                  <th style="padding:.8rem;" id="th-admin-wins">الانتصارات</th>
+                  <th style="padding:.8rem;" id="th-admin-actions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="view-profile" class="hidden">
+          <h2 id="t-profile-head">إعدادات الحساب والذكاء الاصطناعي واللغة</h2>
+          <div class="glass-panel card" style="max-width:560px; margin-top:1rem;">
+            <div class="form-group"><label id="lbl-prof-username">اسم المستخدم</label><input type="text" id="profile-username-input"></div>
+            <div class="form-group">
+              <label id="lbl-prof-avatar">صورة الملف الشخصي</label>
+              <div class="avatar-preview-container">
+                <input type="text" id="profile-avatar-input" oninput="app.previewAvatar(this.value, 'profile-preview')">
+                <img id="profile-preview" class="avatar-preview" alt="Preview">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top:1.5rem; border-top:1px solid var(--card-border); padding-top:1rem;">
+              <label style="font-weight:700; color:var(--accent-cyan);" id="lbl-prof-lang">لغة المنصة</label>
+              <select id="language-selector" onchange="app.changeLanguage(this.value)">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-top:1.5rem; border-top:1px solid var(--card-border); padding-top:1rem;">
+              <label style="font-weight:700; color:var(--accent-cyan);" id="lbl-ai-settings">إعدادات الذكاء الاصطناعي</label>
+              <label style="margin-top:.6rem;">Provider</label>
+              <select id="provider-select" onchange="app.onProviderChange()">
+                <option value="groq">Groq (free, easy)</option>
+                <option value="openrouter">OpenRouter (free models)</option>
+                <option value="gemini">Google Gemini</option>
+              </select>
+              <p class="hint" id="provider-hint"></p>
+              <label id="lbl-api-key" style="margin-top:.6rem;">مفتاح API</label>
+              <input type="password" id="api-key-input" placeholder="AIza..." autocomplete="off">
+              <label id="lbl-model" style="margin-top:.8rem;">النموذج</label>
+              <input type="text" id="model-input" placeholder="gemini-2.5-flash">
+              <p class="hint" id="t-key-hint"></p>
+              <button class="btn btn-secondary" style="margin-top:.6rem;" id="btn-test-key" onclick="app.testApiKey()">اختبار الاتصال</button>
+              <p class="hint" id="key-test-result" style="white-space:pre-wrap; word-break:break-word;"></p>
+            </div>
+
+            <button class="btn" id="btn-save-profile" onclick="app.updateProfile()">حفظ</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    const firebaseConfig = {
+      apiKey: "AIzaSyBA__-D2TF-KMdgSyklLE1-tidufZNdGSY",
+      authDomain: "ai-learning-coach-6b6b2.firebaseapp.com",
+      projectId: "ai-learning-coach-6b6b2",
+      storageBucket: "ai-learning-coach-6b6b2.firebasestorage.app",
+      messagingSenderId: "478381506708",
+      appId: "1:478381506708:web:a5703eb9d58d4576b77481"
+    };
+    const base = 'https://www.gstatic.com/firebasejs/10.14.1/';
+    try {
+      const [A0, A, F] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+      const fapp = A0.initializeApp(firebaseConfig);
+      window.fb = {
+        auth: A.getAuth(fapp), db: F.getFirestore(fapp),
+        createUserWithEmailAndPassword: A.createUserWithEmailAndPassword, signInWithEmailAndPassword: A.signInWithEmailAndPassword,
+        signOut: A.signOut, updateProfile: A.updateProfile, onAuthStateChanged: A.onAuthStateChanged, sendPasswordResetEmail: A.sendPasswordResetEmail,
+        doc: F.doc, getDoc: F.getDoc, setDoc: F.setDoc, collection: F.collection, query: F.query,
+        orderBy: F.orderBy, limit: F.limit, getDocs: F.getDocs, serverTimestamp: F.serverTimestamp, deleteDoc: F.deleteDoc
+      };
+    } catch (e) { console.warn('Firebase unavailable', e); window.fb = null; }
+    window.fbReady = true;
+    window.dispatchEvent(new Event('fb-ready'));
+  </script>
+
+  <script>
+    const sharedCommunityNotes = [
+      { author: "Amine", text_ar: "احفظ القاعدة: c² = a² + b² في فيثاغورس، وفي طاليس استخدم تناسب الأضلاع لحساب الأطوال بسرعة.", text_en: "Remember: c² = a² + b² for Pythagoras. For Thales, use equal ratios to solve for sides.", text_fr: "Rappelez-vous : c² = a² + b² pour Pythagore. Pour Thalès, utilisez les rapports égaux." },
+      { author: "Badr", text_ar: "القانون الثاني لنيوتن هو ΣF = m × a، اضرب الكتلة في التسارع لتحصل على القوة بالنيوتن.", text_en: "Newton's 2nd Law is ΣF = m × a. Multiply mass by acceleration to get force in newtons.", text_fr: "2ème loi de Newton : ΣF = m × a. Multipliez la masse par l'accélération pour obtenir la force." }
+    ];
+
+    // icon: short text code instead of emoji
+    const realBadgesList = [
+      { id: 'first_reg', icon: '01', title: { ar: 'الخطوة الأولى', en: 'First Step', fr: 'Premier Pas' }, desc: { ar: 'إنشاء حساب جديد', en: 'Created Account', fr: 'Compte créé' } },
+      { id: 'tourn_champion', icon: 'WIN', title: { ar: 'بطل الحلبة الشاملة', en: 'Arena Champion', fr: "Champion d'Arène" }, desc: { ar: 'الفوز بمواجهة', en: 'Win a Duel', fr: 'Gagner un duel' } },
+      { id: 'xp_multiplier', icon: 'x1.5', title: { ar: 'مضاعف النقاط', en: 'XP Multiplier', fr: 'Multiplicateur' }, desc: { ar: 'تفعيل مضاعف XP', en: 'Unlocked 1.5x XP Boost', fr: 'Boost XP activé' } },
+      { id: 'quiz_1', icon: 'Q1', title: { ar: 'مبتدئ الاختبارات', en: 'Quiz Novice', fr: 'Débutant Quiz' }, desc: { ar: 'إكمال أول اختبار', en: 'Completed 1st Quiz', fr: '1er Quiz Terminé' } },
+      { id: 'quiz_5', icon: 'Q5', title: { ar: 'متعلم سريع', en: 'Fast Learner', fr: 'Apprenant Rapide' }, desc: { ar: 'إكمال 5 اختبارات', en: 'Completed 5 Quizzes', fr: '5 Quiz' } },
+      { id: 'quiz_10', icon: 'Q10', title: { ar: 'لا يُقهر', en: 'Unstoppable', fr: 'Inarrêtable' }, desc: { ar: 'إكمال 10 اختبارات', en: 'Completed 10 Quizzes', fr: '10 Quiz' } },
+      { id: 'perfect_score', icon: '20', title: { ar: 'المتفوق المثالي', en: 'Perfectionist', fr: 'Perfectionniste' }, desc: { ar: 'الحصول على 20/20', en: 'Scored 20/20', fr: 'Score 20/20' } },
+      { id: 'math_geek', icon: 'MA', title: { ar: 'عبقري الرياضيات', en: 'Math Wizard', fr: 'Génie Maths' }, desc: { ar: 'إكمال اختبار الرياضيات', en: 'Complete a Math Quiz', fr: 'Quiz de Maths' } },
+      { id: 'physics_geek', icon: 'PH', title: { ar: 'عالم الفيزياء', en: 'Physicist', fr: 'Physicien' }, desc: { ar: 'إكمال اختبار الفيزياء', en: 'Complete a Physics Quiz', fr: 'Quiz Physique' } },
+      { id: 'code_master', icon: 'CS', title: { ar: 'مبرمج المستقبل', en: 'Future Coder', fr: 'Futur Codeur' }, desc: { ar: 'إكمال اختبار البرمجة', en: 'Complete a Tech Quiz', fr: 'Quiz Techno' } },
+      { id: 'notebook_master', icon: 'NB', title: { ar: 'مدون الملاحظات', en: 'Note Taker', fr: 'Prise de Notes' }, desc: { ar: 'حفظ ملاحظة في الدفتر', en: 'Save a Note', fr: 'Carnet Rempli' } },
+      { id: 'polyglot', icon: 'LG', title: { ar: 'متعدد اللغات', en: 'Polyglot', fr: 'Polyglotte' }, desc: { ar: 'تغيير لغة التطبيق', en: 'Change Language', fr: 'Changer la Langue' } },
+      { id: 'xp_500', icon: '500', title: { ar: 'جامع النقاط', en: 'XP Collector', fr: 'Chasseur XP' }, desc: { ar: 'الوصول إلى 500 XP', en: 'Reach 500 XP', fr: '500 XP' } },
+      { id: 'xp_1000', icon: '1K', title: { ar: 'أسطورة التعلم', en: 'Legendary', fr: 'Légendaire' }, desc: { ar: 'الوصول إلى 1000 XP', en: 'Reach 1000 XP', fr: '1000 XP' } },
+      { id: 'sniper', icon: '5x', title: { ar: 'قناص الإجابات', en: 'Sniper', fr: 'Sniper' }, desc: { ar: '5 إجابات صحيحة متتالية', en: '5 correct in a row', fr: '5 bonnes à la suite' } },
+      { id: 'arena_warrior', icon: 'AR', title: { ar: 'مقاتل الحلبة', en: 'Arena Fighter', fr: "Combattant d'Arène" }, desc: { ar: 'دخول مواجهة', en: 'Enter a duel', fr: 'Entrer en duel' } },
+      { id: 'high_scorer', icon: '16', title: { ar: 'عالي الهمة', en: 'High Achiever', fr: 'Fort Potentiel' }, desc: { ar: 'الحصول على 16/20 أو أكثر', en: 'Score 16 or more', fr: 'Score 16 ou plus' } },
+      { id: 'arabic_poet', icon: 'AR', title: { ar: 'أديب العربية', en: 'Arabic Scholar', fr: 'Érudit Arabe' }, desc: { ar: 'إكمال اختبار العربية', en: 'Complete an Arabic Quiz', fr: 'Quiz Arabe' } },
+      { id: 'french_expert', icon: 'FR', title: { ar: 'خبير الفرنسية', en: 'French Expert', fr: 'Expert Français' }, desc: { ar: 'إكمال اختبار الفرنسية', en: 'Complete a French Quiz', fr: 'Quiz Français' } },
+      { id: 'english_pro', icon: 'EN', title: { ar: 'محترف الإنجليزية', en: 'English Pro', fr: 'Pro Anglais' }, desc: { ar: 'إكمال اختبار الإنجليزية', en: 'Complete an English Quiz', fr: 'Quiz Anglais' } }
+    ];
+
+    // Keys map to element ids; underscores are matched to hyphens automatically.
+    const dict = {
+      ar: {
+        dir: 'rtl',
+        m_admin: "لوحة المشرف", t_admin_head: "لوحة المشرف", t_admin_total: "عدد المسجلين", th_admin_student: "الطالب", th_admin_wins: "الانتصارات", th_admin_actions: "إجراءات", btn_forgot: "نسيت كلمة المرور؟",
+        m_dashboard: "الرئيسية", m_learn: "التعلم والاختبار المباشر", m_competitions: "الحلبة الشاملة",
+        m_notebook: "دفتر الملاحظات", m_leaderboard: "الصدارة", m_profile: "الإعدادات واللغة", m_logout: "خروج",
+        btn_login: "دخول", btn_signup: "إنشاء حساب", btn_guest_action: "المتابعة كضيف",
+        lbl_username: "البريد الإلكتروني", lbl_password: "كلمة المرور", lbl_fullname: "الاسم الكامل", lbl_email: "البريد الإلكتروني", lbl_avatar: "صورة الملف الشخصي", lbl_gender: "الجنس",
+        lbl_login_grade: "السنة الدراسية في الإعدادي", lbl_signup_grade: "السنة الدراسية في الإعدادي",
+        btn_tab_login: "تسجيل الدخول", btn_tab_signup: "حساب جديد",
+        t_welcome: "أهلاً بك مجدداً،", lbl_rank: "الرتبة الحالية", lbl_avg: "المعدل العام", lbl_total: "الاختبارات المكتملة", lbl_badges: "الإنجازات والميداليات",
+        t_learn_title: "اختبار مباشر بـ 10 أسئلة جديدة بالذكاء الاصطناعي", t_learn_sub: "اختر المادة والدرس وابدأ الاختبار.",
+        lbl_sub: "المادة الدراسية", lbl_les: "الدرس / الموضوع", btn_start_quiz: "بدء الاختبار", t_loading: "جاري توليد أسئلة جديدة...",
+        t_results_head: "نتائج الاختبار", t_ai_analysis_head: "تحليل الأداء", t_friend_advice_head: "نصيحة من زميل",
+        lbl_save_note_prompt: "أضف ملاحظة في دفترك:", btn_save_note: "حفظ الملاحظة", btn_new_quiz: "اختبار جديد",
+        t_bracket_title: "اختر خصمك للمواجهة", t_col_challengers: "المتحدون", t_col_opponents: "الخصوم", t_col_final: "النهائي الكبير", t_trophy_text: "كأس البطولة الكبرى", btn_start_duel: "بدء مواجهة مع خصم عشوائي",
+        t_notebook_head: "دفتر الملاحظات والملخصات", t_leaderboard_head: "قائمة المتصدرين", th_rank: "الترتيب", th_avatar: "الصورة", th_student: "الطالب", th_xp: "XP", th_wins: "الانتصارات",
+        t_profile_head: "إعدادات الحساب والذكاء الاصطناعي واللغة", lbl_prof_username: "اسم المستخدم", lbl_prof_avatar: "صورة الملف الشخصي", lbl_prof_lang: "لغة المنصة",
+        lbl_ai_settings: "إعدادات الذكاء الاصطناعي", lbl_api_key: "مفتاح API", lbl_model: "النموذج", btn_test_key: "اختبار الاتصال", btn_save_profile: "حفظ",
+        t_key_hint: "المفتاح يُحفظ في متصفحك فقط ولا يُرسل لأي جهة غير المزود.",
+        t_no_key: "لتوليد الأسئلة سجّل حساباً حقيقياً، أو أضف مفتاح API الخاص بك من الإعدادات.", btn_go_settings: "فتح الإعدادات",
+        t_error_head: "تعذر توليد الأسئلة", btn_retry: "إعادة المحاولة", btn_back: "رجوع", btn_next: "التالي", btn_finish: "عرض النتيجة"
+      },
+      en: {
+        dir: 'ltr',
+        m_admin: "Admin Panel", t_admin_head: "Admin Panel", t_admin_total: "Registered students", th_admin_student: "Student", th_admin_wins: "Wins", th_admin_actions: "Actions", btn_forgot: "Forgot password?",
+        m_dashboard: "Dashboard", m_learn: "AI Quiz", m_competitions: "Tournament Arena",
+        m_notebook: "Notebook", m_leaderboard: "Leaderboard", m_profile: "Settings", m_logout: "Logout",
+        btn_login: "Sign In", btn_signup: "Create Account", btn_guest_action: "Continue as Guest",
+        lbl_username: "Email Address", lbl_password: "Password", lbl_fullname: "Full Name", lbl_email: "Email Address", lbl_avatar: "Profile Avatar URL", lbl_gender: "Gender",
+        lbl_login_grade: "Middle School Grade", lbl_signup_grade: "Middle School Grade",
+        btn_tab_login: "Login", btn_tab_signup: "Sign Up",
+        t_welcome: "Welcome back,", lbl_rank: "Current Rank", lbl_avg: "Average Mark", lbl_total: "Completed Quizzes", lbl_badges: "Badges & Achievements",
+        t_learn_title: "Live 10-Question Quiz Generated by AI", t_learn_sub: "Select a subject and lesson to start.",
+        lbl_sub: "Subject", lbl_les: "Topic / Lesson", btn_start_quiz: "Start Quiz", t_loading: "Generating fresh questions...",
+        t_results_head: "Quiz Results", t_ai_analysis_head: "Performance Analysis", t_friend_advice_head: "Tip from a classmate",
+        lbl_save_note_prompt: "Save a note in your notebook:", btn_save_note: "Save Note", btn_new_quiz: "New Quiz",
+        t_bracket_title: "Choose your opponent", t_col_challengers: "Challengers", t_col_opponents: "Opponents", t_col_final: "Grand Final", t_trophy_text: "Grand Tournament Cup", btn_start_duel: "Start Random Duel",
+        t_notebook_head: "Personal Notebook & Summaries", t_leaderboard_head: "Leaderboard", th_rank: "Rank", th_avatar: "Avatar", th_student: "Student", th_xp: "XP", th_wins: "Wins",
+        t_profile_head: "Profile, AI & Language Settings", lbl_prof_username: "Username", lbl_prof_avatar: "Avatar URL", lbl_prof_lang: "App Language",
+        lbl_ai_settings: "AI Settings", lbl_api_key: "API Key", lbl_model: "Model", btn_test_key: "Test Connection", btn_save_profile: "Save",
+        t_key_hint: "The key is stored only in your browser and sent only to the provider.",
+        t_no_key: "To generate questions, create a real account or add your own API key in Settings.", btn_go_settings: "Open Settings",
+        t_error_head: "Could not generate questions", btn_retry: "Try Again", btn_back: "Back", btn_next: "Next", btn_finish: "See Result"
+      },
+      fr: {
+        dir: 'ltr',
+        m_admin: "Espace admin", t_admin_head: "Espace administrateur", t_admin_total: "Élèves inscrits", th_admin_student: "Élève", th_admin_wins: "Victoires", th_admin_actions: "Actions", btn_forgot: "Mot de passe oublié ?",
+        m_dashboard: "Tableau de bord", m_learn: "Quiz IA", m_competitions: "Arène",
+        m_notebook: "Carnet de Notes", m_leaderboard: "Classement", m_profile: "Paramètres", m_logout: "Déconnexion",
+        btn_login: "Se connecter", btn_signup: "S'inscrire", btn_guest_action: "Continuer en invité",
+        lbl_username: "Adresse e-mail", lbl_password: "Mot de passe", lbl_fullname: "Nom complet", lbl_email: "Adresse e-mail", lbl_avatar: "URL de l'avatar", lbl_gender: "Genre",
+        lbl_login_grade: "Niveau au collège", lbl_signup_grade: "Niveau au collège",
+        btn_tab_login: "Connexion", btn_tab_signup: "Inscription",
+        t_welcome: "Bon retour,", lbl_rank: "Rang actuel", lbl_avg: "Moyenne générale", lbl_total: "Quiz terminés", lbl_badges: "Succès et badges",
+        t_learn_title: "Quiz de 10 questions générées par IA", t_learn_sub: "Choisissez la matière et la leçon pour commencer.",
+        lbl_sub: "Matière", lbl_les: "Sujet / Leçon", btn_start_quiz: "Démarrer le quiz", t_loading: "Génération de nouvelles questions...",
+        t_results_head: "Résultats du quiz", t_ai_analysis_head: "Analyse de performance", t_friend_advice_head: "Conseil d'un camarade",
+        lbl_save_note_prompt: "Enregistrer une note dans votre carnet :", btn_save_note: "Enregistrer", btn_new_quiz: "Nouveau quiz",
+        t_bracket_title: "Choisissez votre adversaire", t_col_challengers: "Challengers", t_col_opponents: "Adversaires", t_col_final: "Grande finale", t_trophy_text: "Coupe du tournoi", btn_start_duel: "Lancer un duel aléatoire",
+        t_notebook_head: "Carnet de notes et résumés", t_leaderboard_head: "Classement général", th_rank: "Rang", th_avatar: "Avatar", th_student: "Élève", th_xp: "XP", th_wins: "Victoires",
+        t_profile_head: "Profil, IA et langue", lbl_prof_username: "Nom d'utilisateur", lbl_prof_avatar: "URL de l'avatar", lbl_prof_lang: "Langue de l'application",
+        lbl_ai_settings: "Paramètres IA", lbl_api_key: "Clé API", lbl_model: "Modèle", btn_test_key: "Tester la connexion", btn_save_profile: "Enregistrer",
+        t_key_hint: "La clé est stockée uniquement dans votre navigateur et envoyée uniquement au fournisseur.",
+        t_no_key: "Pour générer des questions, créez un vrai compte ou ajoutez votre clé API dans les paramètres.", btn_go_settings: "Ouvrir les paramètres",
+        t_error_head: "Impossible de générer les questions", btn_retry: "Réessayer", btn_back: "Retour", btn_next: "Suivant", btn_finish: "Voir le résultat"
+      }
+    };
+
+    // Runtime strings
+    const ui = {
+      ar: { q: (a, b) => `السؤال ${a} / ${b}`, win: "فزت بالمواجهة", lose: "خسرت المواجهة", winDesc: "حصلت على مضاعف XP ×1.5 ووسام بطل الحلبة.", loseDesc: "حاول مرة أخرى لتحسين نتيجتك.", vs: (n, s) => `نتيجة الخصم ${n}: ${s}/20`,
+        perfect: "أداء مثالي. أنت تتقن مفاهيم هذا الدرس.", good: "أداء جيد. راجع الأسئلة التالية لتصل إلى الإتقان:", weak: "تحتاج إلى مراجعة. صحح الأسئلة التالية:", yourAns: "إجابتك", correctAns: "الصحيحة",
+        needNote: "اكتب ملاحظة أولاً.", noted: "تم حفظ الملاحظة في دفترك.", noNotes: "لا توجد ملاحظات محفوظة بعد.", note: "ملاحظة", profileOk: "تم تحديث البيانات.",
+        noKey: "أدخل مفتاح API أولاً.", testing: "جاري الاختبار...", testOk: "الاتصال ناجح.", fetching: "جاري الاتصال بالنموذج", topup: (n) => `استكمال ${n} سؤال إضافي لتفادي التكرار`, you: "أنت",
+        errKey: "المفتاح مفقود أو غير صالح. تحقق منه في الإعدادات.", errQuota: "تم تجاوز حد الاستخدام. انتظر قليلاً ثم أعد المحاولة.", errNet: "تعذر الاتصال بالإنترنت أو بالخدمة.", errFormat: "أرجع النموذج رداً غير صالح. أعد المحاولة.", errFew: "لم يتم توليد عدد كافٍ من الأسئلة الجديدة." },
+      en: { q: (a, b) => `Question ${a} / ${b}`, win: "You won the duel", lose: "You lost the duel", winDesc: "You received an x1.5 XP multiplier and the Arena Champion badge.", loseDesc: "Try again to improve your score.", vs: (n, s) => `${n} scored ${s}/20`,
+        perfect: "Perfect score. You have mastered this lesson.", good: "Good job. Review these questions to reach mastery:", weak: "Needs review. Correct these questions:", yourAns: "Your answer", correctAns: "Correct",
+        needNote: "Write a note first.", noted: "Note saved in your notebook.", noNotes: "No saved notes yet.", note: "Note", profileOk: "Profile updated.",
+        noKey: "Enter an API key first.", testing: "Testing...", testOk: "Connection successful.", fetching: "Contacting the model", topup: (n) => `Requesting ${n} more questions to avoid repeats`, you: "You",
+        errKey: "The API key is missing or invalid. Check it in Settings.", errQuota: "Usage limit reached. Wait a moment and try again.", errNet: "Could not reach the internet or the service.", errFormat: "The model returned an invalid response. Try again.", errFew: "Not enough new questions were generated." },
+      fr: { q: (a, b) => `Question ${a} / ${b}`, win: "Duel gagné", lose: "Duel perdu", winDesc: "Vous avez obtenu le multiplicateur x1.5 XP et le badge Champion.", loseDesc: "Réessayez pour améliorer votre score.", vs: (n, s) => `${n} a obtenu ${s}/20`,
+        perfect: "Score parfait. Vous maîtrisez cette leçon.", good: "Bon travail. Révisez ces questions pour atteindre la maîtrise :", weak: "Révision nécessaire. Corrigez ces questions :", yourAns: "Votre réponse", correctAns: "Correcte",
+        needNote: "Écrivez une note d'abord.", noted: "Note enregistrée dans votre carnet.", noNotes: "Aucune note enregistrée.", note: "Note", profileOk: "Profil mis à jour.",
+        noKey: "Saisissez d'abord une clé API.", testing: "Test en cours...", testOk: "Connexion réussie.", fetching: "Contact du modèle", topup: (n) => `Demande de ${n} questions supplémentaires pour éviter les doublons`, you: "Vous",
+        errKey: "La clé API est absente ou invalide. Vérifiez-la dans les paramètres.", errQuota: "Limite d'utilisation atteinte. Patientez puis réessayez.", errNet: "Impossible de joindre internet ou le service.", errFormat: "Le modèle a renvoyé une réponse invalide. Réessayez.", errFew: "Pas assez de nouvelles questions générées." }
+    };
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const norm = (s) => String(s).toLowerCase().replace(/[\s\u064B-\u0652.,;:!?()"'`\-]/g, '');
+
+    const KEY_STORE = 'ai_coach_api_key';
+    const MODEL_STORE = 'ai_coach_model';
+    const SEEN_STORE = 'ai_coach_seen_questions';
+    const DEFAULT_MODEL = 'gemini-2.5-flash';
+    const PROVIDER_STORE = 'ai_coach_provider';
+    const PROVIDERS = {
+      gemini: { model: 'gemini-2.5-flash', hint: 'aistudio.google.com/apikey' },
+      groq: { model: 'llama-3.3-70b-versatile', url: 'https://api.groq.com/openai/v1/chat/completions', hint: 'console.groq.com/keys' },
+      openrouter: { model: 'meta-llama/llama-3.3-70b-instruct:free', url: 'https://openrouter.ai/api/v1/chat/completions', hint: 'openrouter.ai/keys' }
+    };
+    const QUIZ_SIZE = 10;
+    const SEEN_LIMIT = 80;
+    // Paste your Cloudflare Worker URL here after deploying it (see worker.js). Leave empty to disable.
+    const PROXY_URL = 'https://frosty-base-8a7b.suuiiyahya.workers.dev';
+    const ui2 = {
+      ar: { forgotNeedEmail: 'اكتب بريدك في خانة البريد الإلكتروني أولاً.', forgotSent: 'إذا كان البريد مسجلاً فسيصلك رابط لإعادة تعيين كلمة المرور. تحقق أيضاً من البريد المزعج.', reset: 'تصفير النقاط', remove: 'إزالة من الصدارة', confirmReset: 'تصفير نقاط هذا الطالب؟', confirmRemove: 'إزالة هذا الطالب من الصدارة؟', session: 'انتهت الجلسة، سجّل الدخول من جديد.', adminFail: 'تعذر تحميل القائمة. تأكد من نشر قواعد Firestore ومن إنشاء مستند المشرف.' },
+      en: { forgotNeedEmail: 'Type your email in the email field first.', forgotSent: 'If the email is registered, a reset link has been sent. Check spam too.', reset: 'Reset points', remove: 'Remove from board', confirmReset: 'Reset this student\'s points?', confirmRemove: 'Remove this student from the leaderboard?', session: 'Session expired, please sign in again.', adminFail: 'Could not load the list. Make sure Firestore rules are published and the admin document exists.' },
+      fr: { forgotNeedEmail: "Saisissez d'abord votre e-mail.", forgotSent: "Si l'e-mail existe, un lien de réinitialisation a été envoyé. Vérifiez les spams.", reset: 'Réinitialiser', remove: 'Retirer du classement', confirmReset: 'Réinitialiser les points ?', confirmRemove: 'Retirer cet élève du classement ?', session: 'Session expirée, reconnectez-vous.', adminFail: 'Chargement impossible. Vérifiez les règles Firestore et le document admin.' }
+    };
+
+    class AILearningCoach {
+      constructor() {
+        this.user = null;
+        this.currentQuiz = [];
+        this.currentQuestionIdx = 0;
+        this.quizScore = 0;
+        this.streak = 0;
+        this.bestStreak = 0;
+        this.answered = false;
+        this.isDuelMode = false;
+        this.currentLang = 'ar';
+        this.wrongAnswersList = [];
+        this.lastRequest = null;
+        this.currentOpponent = null;
+
+        this.subjectsData = {
+          ar: {
+            "الرياضيات": ["مبرهنة فيثاغورس وطاليس", "الحسابيات والقوى", "المعادلات والمتراجحات", "النظمات والدوال الخطية", "الهندسة الفضائية", "الإحصاء والاحتمالات"],
+            "الفيزياء والكيمياء": ["قوانين نيوتن والحركة", "الكهرباء المنزلية والقدرة", "التفاعلات الكيميائية وموازنتها", "الأحماض والقواعد", "العدسات والمرايا"],
+            "علوم الحياة والأرض": ["المناعة وعلم الجراثيم", "التناسل عند الإنسان", "وراثة الصفات البشرية", "الهضم والامتصاص المعوي", "الدوران والترشيح الكلي"],
+            "اللغة العربية": ["الاسم الممدود والمقصور", "اسم الفاعل واسم المفعول", "البلاغة والتعبير الإبداعي", "الإضافة والممنوع من الصرف"],
+            "اللغة الفرنسية": ["Les Temps du Récit", "Le Subjonctif et Conditionnel", "La Voix Passive et Active", "Les Figures de Style"],
+            "اللغة الإنجليزية": ["Present Simple vs Continuous", "Past Simple & Past Perfect", "Modal Verbs & Conditionals", "Vocabulary & Writing Skills"],
+            "التربية الإسلامية": ["قيم العلم والعمل", "صلة الرحم والتكافل", "عقيدة التوحيد والأخلاق", "سيرة الرسول والهدى"],
+            "الاجتماعيات": ["الحرب العالمية الأولى والثانية", "الإمبريالية والتنافس الاستعماري", "تضاريس الأرض والمناخ", "المغرب وحوار الأديان"],
+            "البرمجة والتكنولوجيا": ["المتغيرات وأنواع البيانات", "الجمل الشرطية والمنطق", "حلقات التكرار والدوال", "أساسيات وتصميم الخوارزميات"]
+          },
+          en: {
+            "Mathematics": ["Pythagorean & Thales Theorem", "Algebra & Power Rules", "Equations & Inequalities", "Linear Functions & Systems", "Spatial Geometry", "Statistics & Probability"],
+            "Physics & Chemistry": ["Newton Laws of Motion", "Domestic Electricity & Power", "Chemical Reactions & Balance", "Acids & Bases", "Lenses & Optics"],
+            "Biology & Earth Sciences": ["Immunity & Bacteriology", "Human Reproduction", "Heredity & Genetics", "Digestion & Absorption", "Blood Circulation"],
+            "Arabic Language": ["Nouns & Inflections", "Active & Passive Participles", "Rhetoric & Creative Writing"],
+            "French Language": ["Les Temps du Récit", "Le Subjonctif et Conditionnel", "La Voix Passive et Active", "Les Figures de Style"],
+            "English Language": ["Present Simple vs Continuous", "Past Simple & Past Perfect", "Modal Verbs & Conditionals", "Vocabulary & Essay Writing"],
+            "Islamic Studies": ["Values of Knowledge & Work", "Kinship & Social Solidarity", "Monotheism & Ethics"],
+            "Social Studies & History": ["World Wars I & II", "Imperialism & Colonial Era", "Global Geography & Climate"],
+            "Coding & Tech": ["Variables & Data Types", "Conditional Logic", "Loops & Functions", "Algorithms & Flowcharts"]
+          },
+          fr: {
+            "Mathématiques": ["Théorème de Pythagore & Thalès", "Algèbre et Puissances", "Équations et Inéquations", "Fonctions Linéaires", "Géométrie dans l'Espace", "Statistiques"],
+            "Physique-Chimie": ["Lois de Newton et Mouvement", "Électricité Domestique", "Réactions Chimiques", "Acides et Bases", "Optique et Lentilles"],
+            "Sciences de la Vie et de la Terre": ["Immunologie et Bactériologie", "Reproduction Humaine", "Génétique", "Digestion et Absorption", "Circulation Sanguine"],
+            "Langue Arabe": ["Grammaire et Conjugaison", "Rhétorique et Expression"],
+            "Langue Française": ["Les Temps du Récit", "Le Subjonctif et Conditionnel", "La Voix Passive et Active", "Les Figures de Style"],
+            "Langue Anglaise": ["Present Simple vs Continuous", "Past Simple & Past Perfect", "Modal Verbs & Conditionals", "Vocabulaire et Rédaction"],
+            "Éducation Islamique": ["Valeurs de la Science et du Travail", "Solidarité et Éthique"],
+            "Histoire-Géographie": ["Première et Seconde Guerre Mondiale", "L'Impérialisme", "Géographie Mondiale et Climat"],
+            "Informatique & Tech": ["Variables et Types de Données", "Instructions Conditionnelles", "Boucles et Fonctions", "Algorithmes"]
+          }
+        };
+
+        this.opponentsList = [
+          { name: "Math Wizard", avatar: "https://api.iconify.design/fluent-emoji:fox.svg" },
+          { name: "Physics Master", avatar: "https://api.iconify.design/fluent-emoji:cat.svg" },
+          { name: "SVT Expert", avatar: "https://api.iconify.design/fluent-emoji:tiger.svg" },
+          { name: "Coding Genius", avatar: "https://api.iconify.design/fluent-emoji:robot.svg" }
+        ];
+
+        this.init();
+      }
+
+      get t() { return ui[this.currentLang] || ui.ar; }
+      $(id) { return document.getElementById(id); }
+
+      // ---------- storage helpers ----------
+      getApiKey() { try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return ''; } }
+      getProvider() { try { return localStorage.getItem(PROVIDER_STORE) || 'gemini'; } catch (e) { return 'gemini'; } }
+      getModel() { const d = PROVIDERS[this.getProvider()].model; try { return localStorage.getItem(MODEL_STORE) || d; } catch (e) { return d; } }
+      onProviderChange() {
+        const p = this.$('provider-select').value;
+        this.$('model-input').value = PROVIDERS[p].model;
+        this.$('provider-hint').innerText = `${p === 'gemini' ? 'Gemini' : p === 'groq' ? 'Groq' : 'OpenRouter'}: ${PROVIDERS[p].hint}`;
+      }
+      loadSeen() { try { return JSON.parse(localStorage.getItem(SEEN_STORE)) || {}; } catch (e) { return {}; } }
+      saveSeen(map) { try { localStorage.setItem(SEEN_STORE, JSON.stringify(map)); } catch (e) {} }
+      seenKey(subject, lesson) { return `${subject}||${lesson}`; }
+
+      init() {
+        let saved = null;
+        try { saved = localStorage.getItem('ai_coach_user'); } catch (e) {}
+        if (saved) {
+          this.user = JSON.parse(saved);
+          this.user.achievements = this.user.achievements || ['first_reg'];
+          this.user.history = this.user.history || [];
+          this.user.notebook = this.user.notebook || [];
+          this.changeLanguage(this.user.lang || 'ar', true);
+          this.launchDashboard();
+        } else {
+          this.changeLanguage('ar', true);
+        }
+        this.renderOpponents();
+        this.waitFb().then(fb => this.onFbReady(fb));
+      }
+
+      waitFb() {
+        return new Promise(res => {
+          if (window.fbReady) return res(window.fb || null);
+          window.addEventListener('fb-ready', () => res(window.fb || null), { once: true });
+          setTimeout(() => res(window.fb || null), 8000);
+        });
+      }
+
+      onFbReady(fb) {
+        if (!fb) return;
+        fb.onAuthStateChanged(fb.auth, async (fu) => {
+          if (this.authBusy) return;
+          if (fu) {
+            if (!this.user || this.user.uid !== fu.uid) {
+              await this.loadCloudUser(fu);
+              this.saveLocalOnly();
+              this.changeLanguage(this.user.lang || 'ar', true);
+              this.launchDashboard();
+            } else {
+              await this.loadCloudUser(fu);
+              this.saveLocalOnly();
+              this.updateUserHeader();
+            }
+          } else if (this.user && this.user.uid) {
+            try { localStorage.removeItem('ai_coach_user'); } catch (e) {}
+            location.reload();
+          }
+        });
+      }
+
+      async loadCloudUser(fu) {
+        const fb = window.fb;
+        let data = null;
+        try {
+          const snap = await fb.getDoc(fb.doc(fb.db, 'users', fu.uid));
+          if (snap.exists()) data = snap.data();
+        } catch (e) { console.warn('load failed', e); }
+        if (data) {
+          this.user = { ...this.newUser(data.username || fu.displayName || 'Student', data.avatar, data.xp || 0), ...data, uid: fu.uid, email: fu.email };
+        } else if (this.user && this.user.uid === fu.uid) {
+          // keep cached copy
+        } else {
+          this.user = { ...this.newUser(fu.displayName || (fu.email || 'Student').split('@')[0], "https://api.iconify.design/fluent-emoji:boy.svg", 200), uid: fu.uid, email: fu.email };
+          await this.pushCloud();
+        }
+        this.user.achievements = this.user.achievements || ['first_reg'];
+        this.user.history = this.user.history || [];
+        this.user.notebook = this.user.notebook || [];
+      }
+
+      async pushCloud() {
+        const fb = window.fb, u = this.user;
+        if (!fb || !u || !u.uid) return;
+        try {
+          await fb.setDoc(fb.doc(fb.db, 'users', u.uid), {
+            username: String(u.username), avatar: String(u.avatar), xp: u.xp, wins: u.wins || 0, grade: u.grade || 'grade1',
+            achievements: u.achievements, history: (u.history || []).slice(-100), notebook: (u.notebook || []).slice(-200), lang: u.lang || 'ar'
+          });
+          await fb.setDoc(fb.doc(fb.db, 'leaderboard', u.uid), {
+            username: String(u.username).slice(0, 30), avatar: String(u.avatar).slice(0, 300), xp: u.xp, wins: u.wins || 0, updatedAt: fb.serverTimestamp()
+          });
+          this.cloudError = null;
+        } catch (e) { console.warn('cloud sync failed', e); this.cloudError = e.code || String(e); }
+      }
+
+      // ---------- auth ----------
+      handleGenderChange(val) {
+        const input = this.$('signup-avatar-input');
+        input.value = val === 'girl' ? "https://api.iconify.design/fluent-emoji:girl.svg" : "https://api.iconify.design/fluent-emoji:boy.svg";
+        this.previewAvatar(input.value, 'signup-preview');
+      }
+
+      previewAvatar(url, id) {
+        const img = this.$(id);
+        if (img) img.src = url.trim() || "https://api.iconify.design/fluent-emoji:student.svg";
+      }
+
+      switchAuthTab(tab) {
+        const isLogin = tab === 'login';
+        this.$('login-form').classList.toggle('hidden', !isLogin);
+        this.$('signup-form').classList.toggle('hidden', isLogin);
+        this.$('btn-tab-login').classList.toggle('active', isLogin);
+        this.$('btn-tab-signup').classList.toggle('active', !isLogin);
+      }
+
+      
+      showAuthError(msg, ok) { const el = this.$('auth-error'); el.innerText = msg; el.style.color = ok ? 'var(--success)' : 'var(--danger)'; el.classList.remove('hidden'); }
+
+      authErrorText(err) {
+        const M = {
+          ar: { cred: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', exists: 'هذا البريد مسجّل مسبقاً، سجّل الدخول بدلاً من ذلك.', weak: 'كلمة المرور ضعيفة، استخدم 6 أحرف على الأقل.', email: 'صيغة البريد الإلكتروني غير صحيحة.', env: 'التسجيل لا يعمل من ملف على جهازك. افتح الموقع عبر رابط https بعد رفعه.', net: 'تعذر الاتصال بالإنترنت.', off: 'تسجيل الدخول بالبريد غير مفعّل في Firebase. فعّله من Authentication.', many: 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة.', nofb: 'تعذر تحميل Firebase. تحقق من الإنترنت أو افتح الموقع عبر رابط https.', domain: 'هذا النطاق غير مصرّح به في Firebase. أضفه في Authentication > Settings > Authorized domains.' },
+          en: { cred: 'Wrong email or password.', exists: 'This email is already registered. Sign in instead.', weak: 'Weak password, use at least 6 characters.', email: 'Invalid email format.', env: 'Sign-up does not work from a local file. Open the site through an https link after uploading it.', net: 'Could not reach the internet.', off: 'Email sign-in is not enabled in Firebase. Enable it under Authentication.', many: 'Too many attempts. Wait a moment and try again.', nofb: 'Could not load Firebase. Check your connection or open the site over https.', domain: 'This domain is not authorized in Firebase. Add it under Authentication > Settings > Authorized domains.' },
+          fr: { cred: 'E-mail ou mot de passe incorrect.', exists: 'Cet e-mail existe déjà. Connectez-vous.', weak: 'Mot de passe trop faible (6 caractères minimum).', email: "Format d'e-mail invalide.", env: "L'inscription ne fonctionne pas depuis un fichier local. Ouvrez le site via un lien https.", net: 'Connexion internet impossible.', off: "La connexion par e-mail n'est pas activée dans Firebase.", many: 'Trop de tentatives. Patientez puis réessayez.', nofb: 'Impossible de charger Firebase.', domain: "Ce domaine n'est pas autorisé dans Firebase." }
+        }[this.currentLang] || {};
+        const map = {
+          'auth/invalid-credential': 'cred', 'auth/wrong-password': 'cred', 'auth/user-not-found': 'cred', 'auth/invalid-login-credentials': 'cred',
+          'auth/email-already-in-use': 'exists', 'auth/weak-password': 'weak', 'auth/invalid-email': 'email',
+          'auth/operation-not-supported-in-this-environment': 'env', 'auth/network-request-failed': 'net',
+          'auth/operation-not-allowed': 'off', 'auth/too-many-requests': 'many', 'auth/unauthorized-domain': 'domain'
+        };
+        const k = map[err && err.code];
+        return k ? M[k] : `${(err && err.code) || (err && err.message) || 'error'}`;
+      }
+
+      async handleAuth(e, type) {
+        e.preventDefault();
+        if (this.authBusy) return;
+        this.$('auth-error').classList.add('hidden');
+        const fb = await this.waitFb();
+        if (!fb) return this.showAuthError(this.authErrorText({ code: 'nofb' }) || 'Firebase unavailable');
+        this.authBusy = true;
+        try {
+          if (type === 'signup') {
+            const username = this.$('signup-username').value.trim();
+            const email = this.$('signup-email').value.trim();
+            const pass = this.$('signup-password').value;
+            const grade = this.$('signup-grade').value;
+            const avatar = this.$('signup-avatar-input').value.trim() || "https://api.iconify.design/fluent-emoji:boy.svg";
+            const cred = await fb.createUserWithEmailAndPassword(fb.auth, email, pass);
+            try { await fb.updateProfile(cred.user, { displayName: username }); } catch (x) {}
+            this.user = { ...this.newUser(username, avatar, 200, grade), uid: cred.user.uid, email };
+            await this.pushCloud();
+          } else {
+            const email = this.$('login-username').value.trim();
+            const pass = this.$('login-password').value;
+            const grade = this.$('login-grade').value;
+            const cred = await fb.signInWithEmailAndPassword(fb.auth, email, pass);
+            this.user = null;
+            await this.loadCloudUser(cred.user);
+            this.user.grade = grade;
+            await this.pushCloud();
+          }
+          this.saveLocalOnly();
+          this.changeLanguage(this.user.lang || this.currentLang, true);
+          this.launchDashboard();
+          if (this.cloudError) console.warn('Cloud sync issue:', this.cloudError);
+        } catch (err) {
+          this.showAuthError(this.authErrorText(err));
+        } finally {
+          this.authBusy = false;
+        }
+      }
+
+      newUser(username, avatar, xp, grade = 'grade1') {
+        return { username, avatar, xp, grade, history: [], notebook: [], achievements: ['first_reg'], wins: 0, lang: this.currentLang };
+      }
+
+      continueAsGuest() {
+        this.user = this.newUser("Guest_Student", "https://api.iconify.design/fluent-emoji:boy.svg", 160);
+        this.saveUserSession();
+        this.launchDashboard();
+      }
+
+      saveLocalOnly() { try { localStorage.setItem('ai_coach_user', JSON.stringify(this.user)); } catch (e) {} }
+
+      saveUserSession() {
+        this.saveLocalOnly();
+        if (this.user && this.user.uid) {
+          clearTimeout(this._pushTimer);
+          this._pushTimer = setTimeout(() => this.pushCloud(), 800);
+        }
+      }
+
+      async logout() {
+        try { localStorage.removeItem('ai_coach_user'); } catch (e) {}
+        try { if (window.fb && window.fb.auth.currentUser) await window.fb.signOut(window.fb.auth); } catch (e) {}
+        location.reload();
+      }
+
+      launchDashboard() {
+        this.$('auth-section').classList.add('hidden');
+        this.$('app-dashboard').classList.remove('hidden');
+        this.$('nav-stats').classList.remove('hidden');
+        this.updateUserHeader();
+        this.showSection('dashboard');
+        this.checkAdmin();
+      }
+
+      levelFor(xp) {
+        if (xp >= 1000) return { ar: 'أسطورة', en: 'Legend', fr: 'Légende' };
+        if (xp >= 500) return { ar: 'متقدم', en: 'Advanced', fr: 'Avancé' };
+        if (xp >= 200) return { ar: 'متوسط', en: 'Intermediate', fr: 'Intermédiaire' };
+        return { ar: 'مبتدئ', en: 'Beginner', fr: 'Débutant' };
+      }
+
+      updateUserHeader() {
+        const u = this.user;
+        const lvl = this.levelFor(u.xp)[this.currentLang];
+        this.$('user-name-tag').innerText = u.username;
+        this.$('user-xp-tag').innerText = u.xp;
+        this.$('user-level-tag').innerText = lvl;
+        this.$('dash-tier').innerText = lvl;
+        this.$('dash-username').innerText = u.username;
+        this.$('header-user-avatar').src = u.avatar;
+        this.$('bracket-my-avatar-img').src = u.avatar;
+        this.$('bracket-my-name-txt').innerText = `${u.username} (${this.t.you})`;
+
+        const h = u.history || [];
+        this.$('dash-total-quizzes').innerText = h.length;
+        this.$('dash-avg-score').innerText = h.length ? `${(h.reduce((a, b) => a + b.score, 0) / h.length).toFixed(1)} / 20` : '0.0 / 20';
+        this.renderAchievements();
+      }
+
+      // ---------- language ----------
+      changeLanguage(langKey, silent) {
+        this.currentLang = langKey;
+        const tr = dict[langKey] || dict.ar;
+        document.documentElement.setAttribute('dir', tr.dir);
+        document.documentElement.setAttribute('lang', langKey);
+
+        Object.keys(tr).forEach(key => {
+          if (key === 'dir') return;
+          const el = this.$(key) || this.$(key.replace(/_/g, '-'));
+          if (el) el.innerText = tr[key];
+        });
+
+        this.populateSubjectsAndLessons();
+        this.populateGradeOptions();
+        this.updateKeyWarning();
+
+        if (this.user) {
+          this.user.lang = langKey;
+          if (!silent && !this.user.achievements.includes('polyglot')) this.user.achievements.push('polyglot');
+          this.saveUserSession();
+          this.updateUserHeader();
+        }
+      }
+
+      populateGradeOptions() {
+        const labels = {
+          ar: { placeholder: 'اختر السنة الدراسية', grade1: 'السنة الأولى إعدادي', grade2: 'السنة الثانية إعدادي', grade3: 'السنة الثالثة إعدادي' },
+          en: { placeholder: 'Choose your grade', grade1: '6th Grade', grade2: '7th Grade', grade3: '8th Grade' },
+          fr: { placeholder: 'Choisissez votre niveau', grade1: '1ère année collège', grade2: '2ème année collège', grade3: '3ème année collège' }
+        }[this.currentLang] || {};
+
+        ['login-grade', 'signup-grade'].forEach(id => {
+          const select = this.$(id);
+          if (!select) return;
+          const selected = select.value;
+          select.querySelectorAll('option[data-grade-label]').forEach(option => {
+            option.textContent = labels[option.dataset.gradeLabel] || option.textContent;
+          });
+          select.value = selected;
+        });
+      }
+
+      populateSubjectsAndLessons() {
+        const sel = this.$('quiz-subject-select');
+        sel.innerHTML = '';
+        const data = this.subjectsData[this.currentLang] || this.subjectsData.ar;
+        Object.keys(data).forEach(s => {
+          const o = document.createElement('option');
+          o.value = s; o.textContent = s;
+          sel.appendChild(o);
+        });
+        this.handleSubjectChange();
+      }
+
+      handleSubjectChange() {
+        const sub = this.$('quiz-subject-select').value;
+        const les = this.$('quiz-lesson-select');
+        const data = this.subjectsData[this.currentLang] || this.subjectsData.ar;
+        les.innerHTML = '';
+        (data[sub] || []).forEach(l => {
+          const o = document.createElement('option');
+          o.value = l; o.textContent = l;
+          les.appendChild(o);
+        });
+      }
+
+      updateKeyWarning() {
+        this.$('no-key-warning').classList.toggle('hidden', this.hasAI());
+      }
+
+      // ---------- navigation ----------
+      setQuizNavigationLock(lock) {
+        document.querySelectorAll('#sidebar-menu .menu-item').forEach(i => i.classList.toggle('disabled-nav', lock));
+      }
+
+      showSection(id) {
+        if (id === 'admin' && !this.isAdmin) id = 'dashboard';
+        ['dashboard', 'learn', 'competitions', 'notebook', 'leaderboard', 'admin', 'profile'].forEach(v => this.$(`view-${v}`).classList.add('hidden'));
+        this.$(`view-${id}`).classList.remove('hidden');
+        document.querySelectorAll('#sidebar-menu .menu-item').forEach(i => i.classList.toggle('active', i.id === `m_${id}`));
+
+        if (id === 'learn') this.updateKeyWarning();
+        if (id === 'notebook') this.renderNotebook();
+        if (id === 'leaderboard') this.renderLeaderboard();
+        if (id === 'admin') this.renderAdmin();
+        if (id === 'profile') {
+          this.$('profile-username-input').value = this.user.username;
+          this.$('profile-avatar-input').value = this.user.avatar;
+          this.$('profile-preview').src = this.user.avatar;
+          this.$('language-selector').value = this.currentLang;
+          this.$('provider-select').value = this.getProvider();
+          this.$('api-key-input').value = this.getApiKey();
+          this.$('model-input').value = this.getModel();
+          this.$('provider-hint').innerText = PROVIDERS[this.getProvider()].hint;
+          this.$('key-test-result').innerText = '';
+        }
+      }
+
+      renderOpponents() {
+        const box = this.$('opponents-list');
+        box.innerHTML = this.opponentsList.map(o => `
+          <div class="bracket-player-box">
+            <div class="bracket-avatar-ring" style="border-color:#d97706;"><img src="${esc(o.avatar)}" alt="opp"></div>
+            <div class="bracket-player-name">${esc(o.name)}</div>
+          </div>`).join('');
+      }
+
+      // ---------- AI question generation ----------
+      langName() { return { ar: 'Arabic', en: 'English', fr: 'French' }[this.currentLang]; }
+
+      gradeName() {
+        const grades = {
+          ar: { grade1: 'السنة الأولى إعدادي', grade2: 'السنة الثانية إعدادي', grade3: 'السنة الثالثة إعدادي' },
+          en: { grade1: '1st year of middle school', grade2: '2nd year of middle school', grade3: '3rd year of middle school' },
+          fr: { grade1: '1ère année du collège', grade2: '2ème année du collège', grade3: '3ème année du collège' }
+        }[this.currentLang] || {};
+        return grades[this.user && this.user.grade] || grades.grade1;
+      }
+
+      buildPrompt(subject, lesson, count, avoid) {
+        const avoidBlock = avoid.length
+          ? `\nThe student has already seen the questions below. Do NOT repeat them or ask close variations of them. Cover different sub-topics, formulations and difficulty levels:\n${avoid.map((q, i) => `${i + 1}. ${q}`).join('\n')}\n`
+          : '';
+        const seed = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        return `You are an expert school teacher creating a quiz for a middle-school student.
+Student grade: "${this.gradeName()}"
+Subject: "${subject}"
+Lesson: "${lesson}"
+Create exactly ${count} multiple-choice questions about this lesson only.
+Rules:
+- Adapt the curriculum, vocabulary, concepts and difficulty to this exact grade. Do not use concepts beyond the student's grade level.
+- Treat the student as being in the stated grade, not a general middle/high school student.
+- Write questions, options and explanations in ${this.langName()}, unless the subject is itself a foreign-language subject (then use that language for the content being tested).
+- Each question has exactly 4 distinct options and exactly one correct option.
+- Mix easy, medium and hard questions. Cover different parts of the lesson.
+- Facts and calculations must be accurate. For math/science, use varied concrete numbers.
+- "correctOpt" must be copied exactly from one of the "opts" strings.
+- "explain" is one short sentence explaining why the answer is correct.
+- Do not number the questions and do not put the answer in the question text.${avoidBlock}
+Variation seed (ignore its meaning, just make this set unique): ${seed}
+Return ONLY a JSON array in this exact shape:
+[{"q":"...","opts":["...","...","...","..."],"correctOpt":"...","explain":"..."}]`;
+      }
+
+      async pickAvailableModel(provider, key) {
+        const base = PROVIDERS[provider].url.replace('/chat/completions', '/models');
+        try {
+          const r = await fetch(base, { headers: { 'Authorization': `Bearer ${key}` } });
+          if (!r.ok) return null;
+          const d = await r.json();
+          const ids = (d.data || []).map(m => m.id);
+          const prefer = ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+          for (const id of prefer) if (ids.includes(id)) return id;
+          const bad = /whisper|tts|guard|embed|audio|vision-preview|orpheus|safeguard|distil/i;
+          if (provider === 'openrouter') {
+            return ids.find(id => /:free$/.test(id) && !bad.test(id)) || null;
+          }
+          return ids.find(id => !bad.test(id)) || null;
+        } catch (e) { return null; }
+      }
+
+      async callGemini(prompt, retried) {
+        const key = this.getApiKey();
+        if (!key && this.canUseProxy()) return this.callProxy(prompt);
+        if (!key) throw { type: 'key' };
+        const provider = this.getProvider();
+        const model = this.getModel();
+        let res, text = '';
+        try {
+          if (provider === 'gemini') {
+            res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 1.0, responseMimeType: 'application/json' } })
+            });
+          } else {
+            res = await fetch(PROVIDERS[provider].url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+              body: JSON.stringify({ model, temperature: 1.0, messages: [{ role: 'user', content: prompt }] })
+            });
+          }
+        } catch (e) { throw { type: 'net', detail: `${e && e.name}: ${e && e.message} | page: ${location.protocol}//${location.host || ''}` }; }
+
+        if (!res.ok) {
+          let body = '';
+          try { body = (await res.text()).slice(0, 200); } catch (e) {}
+          const detail = `HTTP ${res.status} ${body}`;
+          if (!retried && provider !== 'gemini' && (res.status === 404 || /model_not_found|does not exist/i.test(body))) {
+            const picked = await this.pickAvailableModel(provider, key);
+            if (picked && picked !== model) {
+              try { localStorage.setItem(MODEL_STORE, picked); } catch (e) {}
+              const mi = this.$('model-input'); if (mi) mi.value = picked;
+              return this.callGemini(prompt, true);
+            }
+          }
+          if (res.status === 401 || res.status === 403) throw { type: 'key', detail };
+          if (res.status === 400) throw { type: 'badreq', detail };
+          if (res.status === 429) throw { type: 'quota', detail };
+          throw { type: 'net', detail };
+        }
+
+        const data = await res.json();
+        if (provider === 'gemini') {
+          const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+          text = parts ? parts.map(p => p.text || '').join('') : '';
+        } else {
+          text = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+        }
+        if (!text) throw { type: 'format' };
+
+        const clean = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const a = clean.indexOf('['), b = clean.lastIndexOf(']');
+        try {
+          const arr = JSON.parse(a >= 0 && b > a ? clean.slice(a, b + 1) : clean);
+          if (!Array.isArray(arr)) throw 0;
+          return arr;
+        } catch (e) { throw { type: 'format' }; }
+      }
+
+      validateQuestions(arr, blockedSet) {
+        const out = [];
+        const local = new Set();
+        arr.forEach(item => {
+          if (!item || typeof item.q !== 'string' || !Array.isArray(item.opts) || typeof item.correctOpt !== 'string') return;
+          const opts = [...new Set(item.opts.map(o => String(o).trim()).filter(Boolean))];
+          if (opts.length !== 4) return;
+          const correct = String(item.correctOpt).trim();
+          if (!opts.includes(correct)) return;
+          const n = norm(item.q);
+          if (!n || blockedSet.has(n) || local.has(n)) return;
+          local.add(n);
+          out.push({ q: item.q.trim(), opts, correctOpt: correct, explain: typeof item.explain === 'string' ? item.explain.trim() : '' });
+        });
+        return out;
+      }
+
+      async generateUniqueQuestions(subject, lesson) {
+        const seenMap = this.loadSeen();
+        const sk = this.seenKey(subject, lesson);
+        const seenList = seenMap[sk] || [];
+        const blocked = new Set(seenList.map(norm));
+        let collected = [];
+
+        for (let attempt = 0; attempt < 3 && collected.length < QUIZ_SIZE; attempt++) {
+          const need = QUIZ_SIZE - collected.length;
+          if (attempt > 0) this.$('loading-status').innerText = this.t.topup(need);
+          const avoid = [...seenList.slice(-40), ...collected.map(c => c.q)];
+          // ask for a few extra to survive filtering
+          const raw = await this.callGemini(this.buildPrompt(subject, lesson, need + (attempt === 0 ? 2 : 3), avoid));
+          const valid = this.validateQuestions(raw, new Set([...blocked, ...collected.map(c => norm(c.q))]));
+          collected = collected.concat(valid);
+        }
+
+        if (collected.length < QUIZ_SIZE) throw { type: 'few' };
+        collected = collected.slice(0, QUIZ_SIZE);
+
+        // remember what was asked so it is never repeated
+        seenMap[sk] = [...seenList, ...collected.map(c => c.q)].slice(-SEEN_LIMIT);
+        this.saveSeen(seenMap);
+        return collected;
+      }
+
+      errorMessage(err) {
+        const m = this.baseErrorMessage(err);
+        return err && err.detail ? `${m}\n[${err.detail}]` : m;
+      }
+
+      baseErrorMessage(err) {
+        const t = this.t;
+        switch (err && err.type) {
+          case 'auth': return this.t2.session;
+          case 'badreq': return 'Bad request (400): check the model name and provider.';
+          case 'key': return t.errKey;
+          case 'quota': return t.errQuota;
+          case 'net': return t.errNet;
+          case 'format': return t.errFormat;
+          case 'few': return t.errFew;
+          default: return t.errNet;
+        }
+      }
+
+      // ---------- quiz flow ----------
+      startRandomDuel() {
+        const opp = this.opponentsList[Math.floor(Math.random() * this.opponentsList.length)];
+        this.currentOpponent = opp;
+        this.isDuelMode = true;
+        this.$('battle-my-name').innerText = this.user.username;
+        this.$('battle-my-avatar').src = this.user.avatar;
+        this.$('battle-opponent-name').innerText = opp.name;
+        this.$('battle-opponent-avatar').src = opp.avatar;
+        this.$('battle-versus-header').classList.remove('hidden');
+        if (!this.user.achievements.includes('arena_warrior')) this.user.achievements.push('arena_warrior');
+
+        // random subject and lesson so duels are not always the same
+        const data = this.subjectsData[this.currentLang] || this.subjectsData.ar;
+        const subs = Object.keys(data);
+        const sub = subs[Math.floor(Math.random() * subs.length)];
+        const lessons = data[sub];
+        const les = lessons[Math.floor(Math.random() * lessons.length)];
+
+        this.showSection('learn');
+        this.startRealAIQuiz(true, sub, les);
+      }
+
+      async startRealAIQuiz(isArena, subjectInput = "", lessonInput = "") {
+        let subject, lesson;
+        if (isArena) { subject = subjectInput; lesson = lessonInput; }
+        else { subject = this.$('quiz-subject-select').value; lesson = this.$('quiz-lesson-select').value; }
+        this.lastRequest = { isArena, subject, lesson };
+
+        if (!this.hasAI()) {
+          this.isDuelMode = false;
+          this.$('battle-versus-header').classList.add('hidden');
+          this.showSection('learn');
+          this.updateKeyWarning();
+          return;
+        }
+
+        this.setQuizNavigationLock(true);
+        ['quiz-selection-flow', 'quiz-error-container', 'quiz-results-container', 'active-quiz-container'].forEach(i => this.$(i).classList.add('hidden'));
+        this.$('ai-loading-container').classList.remove('hidden');
+        this.$('loading-status').innerText = `${this.t.fetching}: ${lesson}`;
+
+        let questions;
+        try {
+          questions = await this.generateUniqueQuestions(subject, lesson);
+        } catch (err) {
+          this.setQuizNavigationLock(false);
+          this.$('ai-loading-container').classList.add('hidden');
+          this.$('quiz-error-text').innerText = this.errorMessage(err);
+          this.$('quiz-error-container').classList.remove('hidden');
+          return;
+        }
+
+        this.currentQuiz = questions.map((item, i) => {
+          const opts = [...item.opts].sort(() => Math.random() - 0.5);
+          return { id: i + 1, subject, lesson, question: item.q, options: opts, correctIdx: opts.indexOf(item.correctOpt), explain: item.explain };
+        });
+        this.currentQuestionIdx = 0;
+        this.quizScore = 0;
+        this.streak = 0;
+        this.bestStreak = 0;
+        this.wrongAnswersList = [];
+
+        this.$('ai-loading-container').classList.add('hidden');
+        this.$('active-quiz-container').classList.remove('hidden');
+        this.renderQuestion();
+      }
+
+      retryQuiz() {
+        if (!this.lastRequest) return this.resetQuizFlow();
+        const { isArena, subject, lesson } = this.lastRequest;
+        this.startRealAIQuiz(isArena, subject, lesson);
+      }
+
+      renderQuestion() {
+        const q = this.currentQuiz[this.currentQuestionIdx];
+        this.answered = false;
+        this.$('quiz-progress-tag').innerText = this.t.q(q.id, this.currentQuiz.length);
+        this.$('quiz-progress-fill').style.width = `${((q.id - 1) / this.currentQuiz.length) * 100}%`;
+        this.$('quiz-question-text').innerText = q.question;
+        this.$('quiz-explain').classList.add('hidden');
+        this.$('btn-next').classList.add('hidden');
+
+        const box = this.$('quiz-options-container');
+        box.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = opt;
+          btn.onclick = () => this.selectAnswer(idx);
+          box.appendChild(btn);
+        });
+      }
+
+      selectAnswer(idx) {
+        if (this.answered) return;
+        this.answered = true;
+        const q = this.currentQuiz[this.currentQuestionIdx];
+        const buttons = this.$('quiz-options-container').querySelectorAll('.option-btn');
+        buttons.forEach((b, i) => {
+          b.disabled = true;
+          if (i === q.correctIdx) b.classList.add('correct');
+          else if (i === idx) b.classList.add('wrong');
+        });
+
+        if (idx === q.correctIdx) {
+          this.quizScore += 2;
+          this.streak++;
+          this.bestStreak = Math.max(this.bestStreak, this.streak);
+        } else {
+          this.streak = 0;
+          this.wrongAnswersList.push({ q: q.question, yours: q.options[idx], correct: q.options[q.correctIdx], explain: q.explain });
+        }
+
+        if (q.explain) {
+          const ex = this.$('quiz-explain');
+          ex.innerText = q.explain;
+          ex.classList.remove('hidden');
+        }
+        const last = this.currentQuestionIdx === this.currentQuiz.length - 1;
+        const next = this.$('btn-next');
+        next.innerText = (dict[this.currentLang] || dict.ar)[last ? 'btn_finish' : 'btn_next'];
+        next.classList.remove('hidden');
+      }
+
+      nextQuestion() {
+        this.currentQuestionIdx++;
+        if (this.currentQuestionIdx < this.currentQuiz.length) this.renderQuestion();
+        else this.finishQuiz();
+      }
+
+      finishQuiz() {
+        const t = this.t;
+        const u = this.user;
+        this.setQuizNavigationLock(false);
+        this.$('active-quiz-container').classList.add('hidden');
+        this.$('quiz-results-container').classList.remove('hidden');
+        this.$('quiz-final-mark').innerText = `${this.quizScore}/20`;
+
+        const banner = this.$('duel-result-banner');
+        if (this.isDuelMode) {
+          const oppScore = 2 * (4 + Math.floor(Math.random() * 6)) + 2 * Math.floor(Math.random() * 3); // 8..18
+          const won = this.quizScore > oppScore;
+          banner.classList.remove('hidden');
+          banner.style.background = won ? 'linear-gradient(135deg, #d97706, #059669)' : 'linear-gradient(135deg, #475569, #0f172a)';
+          this.$('duel-result-title').innerText = won ? t.win : t.lose;
+          this.$('duel-result-desc').innerText = `${t.vs(this.currentOpponent.name, oppScore)}. ${won ? t.winDesc : t.loseDesc}`;
+          if (won) {
+            u.xp = Math.floor(u.xp * 1.5) + 150;
+            u.wins = (u.wins || 0) + 1;
+            ['tourn_champion', 'xp_multiplier'].forEach(b => { if (!u.achievements.includes(b)) u.achievements.push(b); });
+          } else {
+            u.xp += this.quizScore * 5;
+          }
+        } else {
+          banner.classList.add('hidden');
+          u.xp += this.quizScore * 5;
+        }
+
+        // analysis
+        const support = this.$('support-text');
+        const list = this.$('wrong-list');
+        list.innerHTML = '';
+        if (this.quizScore === 20) support.innerText = t.perfect;
+        else {
+          support.innerText = this.quizScore >= 12 ? t.good : t.weak;
+          this.wrongAnswersList.forEach(w => {
+            const d = document.createElement('div');
+            d.className = 'wrong-item';
+            d.innerHTML = `<strong>${esc(w.q)}</strong><br>${esc(t.yourAns)}: ${esc(w.yours)}<br>${esc(t.correctAns)}: ${esc(w.correct)}${w.explain ? `<br><span style="color:var(--text-muted);">${esc(w.explain)}</span>` : ''}`;
+            list.appendChild(d);
+          });
+        }
+
+        const note = sharedCommunityNotes[Math.floor(Math.random() * sharedCommunityNotes.length)];
+        this.$('friend-summary-text').innerText = `${note.author}: ${note['text_' + this.currentLang] || note.text_ar}`;
+
+        // history + achievements
+        const first = this.currentQuiz[0] || {};
+        u.history.push({ score: this.quizScore, subject: first.subject, lesson: first.lesson, date: Date.now() });
+        const add = (id) => { if (!u.achievements.includes(id)) u.achievements.push(id); };
+        add('quiz_1');
+        if (u.history.length >= 5) add('quiz_5');
+        if (u.history.length >= 10) add('quiz_10');
+        if (this.quizScore === 20) add('perfect_score');
+        if (this.quizScore >= 16) add('high_scorer');
+        if (this.bestStreak >= 5) add('sniper');
+        if (u.xp >= 500) add('xp_500');
+        if (u.xp >= 1000) add('xp_1000');
+
+        const s = first.subject || '';
+        const subjMap = [
+          [/رياضيات|math/i, 'math_geek'], [/فيزياء|physi/i, 'physics_geek'], [/برمجة|coding|informatique/i, 'code_master'],
+          [/العربية|arabic|arabe/i, 'arabic_poet'], [/الفرنسية|french|française/i, 'french_expert'], [/الإنجليزية|english|anglaise/i, 'english_pro']
+        ];
+        subjMap.forEach(([re, id]) => { if (re.test(s)) add(id); });
+
+        this.saveUserSession();
+        this.updateUserHeader();
+      }
+
+      resetQuizFlow() {
+        this.isDuelMode = false;
+        this.setQuizNavigationLock(false);
+        this.$('battle-versus-header').classList.add('hidden');
+        ['quiz-results-container', 'quiz-error-container', 'ai-loading-container', 'active-quiz-container'].forEach(i => this.$(i).classList.add('hidden'));
+        this.$('quiz-selection-flow').classList.remove('hidden');
+        this.$('note-text-input').value = '';
+      }
+
+      // ---------- notebook / leaderboard / profile ----------
+      addNotebookNote() {
+        const input = this.$('note-text-input');
+        if (!input.value.trim()) return alert(this.t.needNote);
+        this.user.notebook.push({ text: input.value.trim(), date: new Date().toLocaleDateString() });
+        if (!this.user.achievements.includes('notebook_master')) this.user.achievements.push('notebook_master');
+        this.saveUserSession();
+        this.updateUserHeader();
+        input.value = '';
+        alert(this.t.noted);
+      }
+
+      renderNotebook() {
+        const c = this.$('notebook-list-container');
+        c.innerHTML = '';
+        if (!this.user.notebook.length) {
+          c.innerHTML = `<div class="glass-panel card"><p style="color:var(--text-muted);">${esc(this.t.noNotes)}</p></div>`;
+          return;
+        }
+        this.user.notebook.forEach((n, i) => {
+          c.innerHTML += `<div class="glass-panel card"><strong style="color:var(--accent-teal);">${esc(this.t.note)} #${i + 1} (${esc(n.date)})</strong><p style="margin-top:.5rem; white-space:pre-wrap;">${esc(n.text)}</p></div>`;
+        });
+      }
+
+      get t2() { return ui2[this.currentLang] || ui2.ar; }
+
+      canUseProxy() {
+        return !!PROXY_URL && !!(this.user && this.user.uid) && !!(window.fb && window.fb.auth && window.fb.auth.currentUser);
+      }
+      hasAI() { return !!this.getApiKey() || this.canUseProxy(); }
+
+      async callProxy(prompt) {
+        let token;
+        try { token = await window.fb.auth.currentUser.getIdToken(); } catch (e) { throw { type: 'auth' }; }
+        // Same-origin path first (proxied by Netlify), then the direct Worker URL as a fallback.
+        const urls = ['/api/ai'];
+        if (PROXY_URL) urls.push(PROXY_URL);
+        let lastErr = null;
+        for (let i = 0; i < urls.length; i++) {
+          const url = urls[i], isLast = i === urls.length - 1;
+          let res;
+          try {
+            res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ prompt }) });
+          } catch (e) { lastErr = { type: 'net', detail: `${e && e.name}: ${e && e.message} @ ${url}` }; continue; }
+          if ((res.status === 404 || res.status === 405) && !isLast) { lastErr = { type: 'net', detail: `HTTP ${res.status} @ ${url}` }; continue; }
+          if (res.status === 401) throw { type: 'auth' };
+          if (res.status === 429) throw { type: 'quota' };
+          if (!res.ok) {
+            let b = ''; try { b = (await res.text()).slice(0, 200); } catch (e) {}
+            lastErr = { type: 'net', detail: `HTTP ${res.status} ${b} @ ${url}` };
+            if (!isLast && res.status >= 500) continue;
+            throw lastErr;
+          }
+          const data = await res.json();
+          const text = (data && data.text) || '';
+          if (!text) throw { type: 'format' };
+          const clean = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+          const a0 = clean.indexOf('['), b0 = clean.lastIndexOf(']');
+          try {
+            const arr = JSON.parse(a0 >= 0 && b0 > a0 ? clean.slice(a0, b0 + 1) : clean);
+            if (!Array.isArray(arr)) throw 0;
+            return arr;
+          } catch (e) { throw { type: 'format' }; }
+        }
+        throw lastErr || { type: 'net' };
+      }
+
+      async forgotPassword() {
+        const email = this.$('login-username').value.trim();
+        if (!email) return this.showAuthError(this.t2.forgotNeedEmail);
+        const fb = await this.waitFb();
+        if (!fb) return this.showAuthError(this.authErrorText({ code: 'nofb' }));
+        try {
+          await fb.sendPasswordResetEmail(fb.auth, email);
+          this.showAuthError(this.t2.forgotSent, true);
+        } catch (err) {
+          if (err && err.code === 'auth/user-not-found') return this.showAuthError(this.t2.forgotSent, true);
+          if (err && err.code === 'auth/invalid-credential') return this.showAuthError(this.t2.forgotSent, true);
+          this.showAuthError(this.authErrorText(err));
+        }
+      }
+
+      async checkAdmin() {
+        const fb = window.fb;
+        this.isAdmin = false;
+        if (!fb || !this.user || !this.user.uid) return;
+        try {
+          const snap = await fb.getDoc(fb.doc(fb.db, 'admins', this.user.uid));
+          this.isAdmin = snap.exists();
+        } catch (e) { this.isAdmin = false; }
+        this.$('m_admin').classList.toggle('hidden', !this.isAdmin);
+      }
+
+      async renderAdmin() {
+        const fb = window.fb, body = this.$('admin-table-body');
+        body.innerHTML = '';
+        if (!this.isAdmin || !fb) return;
+        try {
+          const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leaderboard'), fb.orderBy('xp', 'desc'), fb.limit(300)));
+          this.$('admin-count').innerText = snap.size;
+          body.innerHTML = snap.docs.map((d, i) => {
+            const x = d.data(), id = esc(d.id);
+            return `<tr style="border-bottom:1px solid rgba(0,0,0,.05);">
+              <td style="padding:.8rem; font-weight:700;">${i + 1}</td>
+              <td style="padding:.8rem;"><img src="${esc(x.avatar)}" class="leaderboard-avatar" alt="" style="vertical-align:middle; margin-inline-end:.5rem;">${esc(x.username)}</td>
+              <td style="padding:.8rem; color:var(--accent-gold); font-weight:700;">${x.xp || 0}</td>
+              <td style="padding:.8rem;">${x.wins || 0}</td>
+              <td style="padding:.8rem; white-space:nowrap;">
+                <button class="btn btn-secondary" style="width:auto; padding:.4rem .8rem; font-size:.8rem;" onclick="app.adminReset('${id}')">${esc(this.t2.reset)}</button>
+                <button class="btn btn-secondary" style="width:auto; padding:.4rem .8rem; font-size:.8rem; color:var(--danger);" onclick="app.adminRemove('${id}')">${esc(this.t2.remove)}</button>
+              </td></tr>`;
+          }).join('');
+        } catch (e) {
+          console.warn('admin load failed', e);
+          body.innerHTML = `<tr><td colspan="5" style="padding:1rem; color:var(--danger);">${esc(this.t2.adminFail)} (${esc(e.code || e.message || '')})</td></tr>`;
+        }
+      }
+
+      async adminReset(uid) {
+        if (!confirm(this.t2.confirmReset)) return;
+        const fb = window.fb;
+        try {
+          await fb.setDoc(fb.doc(fb.db, 'users', uid), { xp: 0, wins: 0, achievements: ['first_reg'], history: [] }, { merge: true });
+          await fb.setDoc(fb.doc(fb.db, 'leaderboard', uid), { xp: 0, wins: 0, updatedAt: fb.serverTimestamp() }, { merge: true });
+        } catch (e) { alert(e.code || e.message); }
+        this.renderAdmin();
+      }
+
+      async adminRemove(uid) {
+        if (!confirm(this.t2.confirmRemove)) return;
+        const fb = window.fb;
+        try { await fb.deleteDoc(fb.doc(fb.db, 'leaderboard', uid)); } catch (e) { alert(e.code || e.message); }
+        this.renderAdmin();
+      }
+
+      async renderLeaderboard() {
+        const tbody = this.$('leaderboard-table-body');
+        const fb = window.fb;
+        let list = null;
+        if (this.user.uid && fb) {
+          clearTimeout(this._pushTimer);
+          await this.pushCloud();
+          try {
+            const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leaderboard'), fb.orderBy('xp', 'desc'), fb.limit(20)));
+            list = snap.docs.map(d => { const x = d.data(); return { name: x.username, avatar: x.avatar, xp: x.xp || 0, wins: x.wins || 0, me: d.id === this.user.uid }; });
+          } catch (e) { console.warn('leaderboard failed', e); }
+        }
+        if (!list) list = [{ name: this.user.username, avatar: this.user.avatar, xp: this.user.xp, wins: this.user.wins || 0, me: true }];
+        tbody.innerHTML = list.map((it, idx) => `
+          <tr style="border-bottom:1px solid rgba(0,0,0,.05); ${it.me ? 'background:rgba(13,148,136,.08);' : ''}">
+            <td style="padding:.8rem; font-weight:700;">#${idx + 1}</td>
+            <td style="padding:.8rem;"><img src="${esc(it.avatar)}" class="leaderboard-avatar" alt="avatar"></td>
+            <td style="padding:.8rem; font-weight:700;">${esc(it.name)}</td>
+            <td style="padding:.8rem; color:var(--accent-gold); font-weight:700;">${it.xp} XP</td>
+            <td style="padding:.8rem;">${it.wins}</td>
+          </tr>`).join('');
+      }
+
+      renderAchievements() {
+        const grid = this.$('dashboard-achievements-grid');
+        this.$('unlocked-count').innerText = this.user.achievements.length;
+        this.$('total-badges-count').innerText = realBadgesList.length;
+        grid.innerHTML = realBadgesList.map(b => {
+          const on = this.user.achievements.includes(b.id);
+          return `<div class="badge-item ${on ? '' : 'locked'}">
+            <div class="badge-icon">${on ? esc(b.icon) : '--'}</div>
+            <div class="badge-title">${esc(b.title[this.currentLang] || b.title.ar)}</div>
+            <div class="badge-desc">${esc(b.desc[this.currentLang] || b.desc.ar)}</div>
+          </div>`;
+        }).join('');
+      }
+
+      async testApiKey() {
+        const out = this.$('key-test-result');
+        const key = this.$('api-key-input').value.trim();
+        if (!key) { out.innerText = this.t.noKey; return; }
+        try { localStorage.setItem(PROVIDER_STORE, this.$('provider-select').value); localStorage.setItem(KEY_STORE, key); localStorage.setItem(MODEL_STORE, this.$('model-input').value.trim() || PROVIDERS[this.$('provider-select').value].model); } catch (e) {}
+        out.innerText = this.t.testing;
+        try {
+          const arr = await this.callGemini('Return only this JSON array: [{"ok":true}]');
+          out.innerText = Array.isArray(arr) ? this.t.testOk : this.t.errFormat;
+        } catch (err) {
+          out.innerText = this.errorMessage(err);
+        }
+      }
+
+      updateProfile() {
+        this.user.username = this.$('profile-username-input').value.trim() || this.user.username;
+        this.user.avatar = this.$('profile-avatar-input').value.trim() || this.user.avatar;
+        try {
+          localStorage.setItem(PROVIDER_STORE, this.$('provider-select').value);
+          localStorage.setItem(KEY_STORE, this.$('api-key-input').value.trim());
+          localStorage.setItem(MODEL_STORE, this.$('model-input').value.trim() || PROVIDERS[this.$('provider-select').value].model);
+        } catch (e) {}
+        this.saveUserSession();
+        this.updateUserHeader();
+        this.updateKeyWarning();
+        alert(this.t.profileOk);
+      }
+    }
+
+    const app = new AILearningCoach();
+  </script>
+</body>
+</html>
